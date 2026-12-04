@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hedgehog-budget"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find where your next ad dollar works hardest: response curves and budget reallocation for Meta, Google and TikTok campaigns."
 readme = "README.md"
 license = "MIT"
