@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Upload data · Hedgehog{% endblock %}
+{% block content %}
+<main class="upload-page">
+  <header>
+    <h1>Bring your ad data</h1>
+    <p>Drop exports from one or more platforms. Hedgehog combines them and plans across all of them at once.</p>
+  </header>
+
+  {% if error %}<div class="notice error" role="alert"><strong>Couldn't read that file.</strong>&nbsp;{{ error }}</div>{% endif %}
+
+  <form class="card card-pad" action="/upload" method="post" enctype="multipart/form-data" style="display:grid;gap:20px">
+    <label class="dropzone" data-dropzone>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <strong>Drop CSV files here, or click to choose</strong>
+      <span class="muted small">Daily breakdown, one row per campaign per day · up to 20 MB each</span>
+      <span class="files" data-file-list></span>
+      <input type="file" name="files" accept=".csv,.tsv,.txt,text/csv" multiple required>
+    </label>
+    <div class="upload-actions">
+      <label class="field">
+        <span class="label">File format</span>
+        <select name="platform">
+          <option value="auto">Detect automatically</option>
+          {% for p in platforms %}<option value="{{ p.key }}">{{ p.label if p.key != "generic" else "Generic CSV" }}</option>{% endfor %}
+        </select>
+      </label>
+      <div style="display:flex;gap:10px">
+        <a class="btn secondary" href="/d/demo">Explore the demo</a>
+        <button class="btn" type="submit">Analyze</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="how">
+    <div class="card card-pad">
+      <div class="title"><span class="platform">Me</span><h2>Meta Ads Manager</h2></div>
+      <ol>
+        <li>Open <strong>Reports</strong> (or the Campaigns tab).</li>
+        <li>Breakdown → By time → <strong>Day</strong>.</li>
+        <li>Include <code>Amount spent</code>, <code>Purchases</code> or <code>Results</code>, and <code>Purchases conversion value</code>.</li>
+        <li>Export as <strong>.csv</strong>.</li>
+      </ol>
+    </div>
+    <div class="card card-pad">
+      <div class="title"><span class="platform">Go</span><h2>Google Ads</h2></div>
+      <ol>
+        <li>Campaigns → set the date range (60–120 days is ideal).</li>
+        <li>Segment → Time → <strong>Day</strong>.</li>
+        <li>Columns: <code>Cost</code>, <code>Conversions</code>, <code>Conv. value</code>.</li>
+        <li>Download → <strong>CSV</strong>.</li>
+      </ol>
+    </div>
+    <div class="card card-pad">
+      <div class="title"><span class="platform">Ti</span><h2>TikTok Ads Manager</h2></div>
+      <ol>
+        <li>Reporting → Custom report.</li>
+        <li>Dimensions: <strong>Campaign</strong> and <strong>By Day</strong>.</li>
+        <li>Metrics: <code>Cost</code>, <code>Conversions</code>, <code>Total Complete Payment Value</code>.</li>
+        <li>Export as <strong>CSV</strong>.</li>
+      </ol>
+    </div>
+    <div class="card card-pad">
+      <div class="title"><span class="platform">CSV</span><h2>Any other source</h2></div>
+      <ol>
+        <li>One row per campaign per day.</li>
+        <li>Columns: <code>date</code>, <code>campaign</code>, <code>spend</code>, <code>conversions</code>.</li>
+        <li>Optional: <code>revenue</code> and <code>platform</code>.</li>
+        <li>Choose <strong>Generic CSV</strong> above if detection fails.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+{% endblock %}

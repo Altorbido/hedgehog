@@ -1,0 +1,99 @@
+<section class="card stats">
+  <div class="stat">
+    <span class="label">Daily budget</span>
+    <span class="value">{{ stats.spend }}</span>
+    <span class="sub">{% if stats.unallocated %}{{ stats.unallocated }} couldn't be placed{% else %}across {{ rows|length }} campaigns{% endif %}</span>
+  </div>
+  <div class="stat">
+    <span class="label">{{ stats.response_title }} / day</span>
+    <span class="value">{{ stats.recommended_response }}</span>
+    <span class="sub">{{ stats.current_response }} today</span>
+  </div>
+  <div class="stat">
+    <span class="label">Expected lift</span>
+    <span class="value {{ 'up' if plan.lift > 0 }}">{{ stats.lift_pct }}</span>
+    <span class="sub">+{{ stats.lift }} {{ stats.response_unit }} / day</span>
+  </div>
+  <div class="stat">
+    <span class="label">Blended {{ eff_label }}</span>
+    <span class="value">{{ stats.eff_after }}</span>
+    <span class="sub">{{ stats.eff_now }} today</span>
+  </div>
+</section>
+
+{% for note in plan.notes %}<div class="notice" role="status">{{ note }}</div>{% endfor %}
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2>Where the budget goes</h2>
+      <p class="muted small">Daily spend per campaign: 28-day average vs plan</p>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw now"></i> Today</span>
+      <span><i class="sw plan"></i> Plan</span>
+    </div>
+  </div>
+  <div id="chart-spend" class="chart" role="img" aria-label="Bar chart comparing today's and planned daily spend for each campaign. The table below lists the same numbers."></div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2>Campaigns</h2>
+      <p class="muted small">Select a campaign to see its curve and why it moved</p>
+    </div>
+    <a class="btn secondary" href="{{ export_url }}" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+      Export CSV
+    </a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Campaign</th>
+          <th scope="col" class="num">Today</th>
+          <th scope="col" class="num">Plan</th>
+          <th scope="col" class="num">Change</th>
+          <th scope="col" class="num">{{ marginal_title }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr class="row-link" tabindex="0"
+            hx-get="/d/{{ ds.id }}/campaign" hx-target="#drawer-body" hx-include="#controls"
+            hx-vals='{{ r.ref | tojson }}' hx-trigger="click, keyup[key=='Enter']">
+          <td>
+            <div class="campaign">
+              <span class="platform" title="{{ r.platform }}">{{ r.platform[:2] }}</span>
+              <span class="name">{{ r.campaign }}</span>
+              {% if r.flags %}<span class="pill warn" title="{{ r.flags }} note{{ 's' if r.flags > 1 }}: open for details">Check</span>{% endif %}
+              <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+          </td>
+          <td class="num">{{ r.current }}</td>
+          <td class="num plan-col">{{ r.recommended }}</td>
+          <td class="num"><span class="pill {{ r.direction }}">{{ r.change }}</span></td>
+          <td class="num">{{ r.marg_now }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">
+    {{ marginal_title }} is what the <em>next</em> dollar {{ "earns" if not lower_is_better else "costs" }} at today's spend.
+    Money moves from campaigns where the next dollar does little to ones where it still does a lot.
+  </p>
+</section>
+
+{% if skipped %}
+<section class="card">
+  <div class="card-head"><h2>Not included</h2></div>
+  <ul class="skipped">
+    {% for s in skipped %}<li><strong>{{ s.key }}</strong>: {{ s.reason }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<script type="application/json" id="chart-data">{{ chart | tojson }}</script>

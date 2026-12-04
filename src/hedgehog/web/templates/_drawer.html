@@ -1,0 +1,49 @@
+<div class="drawer-head">
+  <div class="kicker"><span class="platform">{{ d.platform[:2] }}</span> {{ d.platform }}</div>
+  <h2 id="drawer-title">{{ d.campaign }}</h2>
+  <p class="verdict">{{ d.verdict | safe }}</p>
+</div>
+
+<div class="drawer-section">
+  <div class="kv">
+    <div><span class="k">Daily spend</span><span class="v">{{ d.recommended }} <small>from {{ d.current }}</small></span></div>
+    <div><span class="k">{{ d.response_title }} / day</span><span class="v">{{ d.resp_after }} <small>from {{ d.resp_now }}</small></span></div>
+    <div><span class="k">{{ d.marginal_title }}</span><span class="v">{{ d.marg_after }} <small>from {{ d.marg_now }}</small></span></div>
+    <div><span class="k">{{ d.eff_label }} at plan</span><span class="v">{{ d.eff_after }} <small>from {{ d.eff_now }}</small></span></div>
+  </div>
+</div>
+
+<div class="drawer-section">
+  <div>
+    <h3>Response curve</h3>
+    <p class="muted small">Predicted {{ d.response_unit }} per day at each daily spend. The shaded area is the range you've actually spent in.</p>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw ring"></i> Today</span>
+    <span><i class="sw dot"></i> Plan</span>
+    <span><i class="sw band"></i> Your data</span>
+  </div>
+  <div id="drawer-curve" class="curve" role="img" aria-label="Response curve: today {{ d.current }} per day, plan {{ d.recommended }} per day"></div>
+</div>
+
+{% if d.warnings %}
+<div class="drawer-section">
+  <h3>Worth knowing</h3>
+  <ul class="warnings">
+    {% for w in d.warnings %}<li><span aria-hidden="true">!</span> {{ w }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="drawer-section">
+  <h3>How it was fitted</h3>
+  <dl class="facts">
+    <dt>Model</dt><dd>{{ d.model }}</dd>
+    <dt>Carry-over</dt><dd>{{ d.carryover }}</dd>
+    <dt>Fit (R²)</dt><dd>{{ d.r2 }}</dd>
+    <dt>History</dt><dd>{{ d.n_days }} days, up to {{ d.max_observed }}/day</dd>
+    <dt>Compared</dt><dd>{{ d.alternatives }}</dd>
+  </dl>
+</div>
+
+<script type="application/json" id="drawer-data">{{ d.chart | tojson }}</script>
