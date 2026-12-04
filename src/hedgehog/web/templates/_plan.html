@@ -62,7 +62,7 @@
       <tbody>
         {% for r in rows %}
         <tr class="row-link" tabindex="0"
-            hx-get="/d/{{ ds.id }}/campaign" hx-target="#drawer-body" hx-include="#controls"
+            hx-get="{{ drawer_url }}" hx-target="#drawer-body" hx-include="#controls"
             hx-vals='{{ r.ref | tojson }}' hx-trigger="click, keyup[key=='Enter']">
           <td>
             <div class="campaign">

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} · Hedgehog{% endblock %}
+{% block content %}
+<main class="page">
+  <header class="page-head">
+    <div>
+      {% if me.is_agency and me.is_staff %}<a class="back small" href="/clients">← Clients</a>{% endif %}
+      <h1>{{ client.name if me.is_agency else "Dashboards" }}</h1>
+    </div>
+    {% if can_edit %}
+    <form class="inline-form" method="post" action="/c/{{ client.id }}/dashboards">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="text" name="name" placeholder="e.g. Q1 paid social" aria-label="New dashboard name" required>
+      <button class="btn" type="submit">New dashboard</button>
+    </form>
+    {% endif %}
+  </header>
+
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Dashboards</h2>
+        <p class="muted small">{% if can_edit %}Upload results from any platform into a dashboard. Connected ad accounts are coming next.{% else %}Open a dashboard to see your results and the recommended budget split.{% endif %}</p>
+      </div>
+    </div>
+    {% if dashboards %}
+    <ul class="list">
+      {% for row in dashboards %}
+      <li>
+        <a href="/dash/{{ row.d.id }}">
+          <span class="list-main">
+            <strong>{{ row.d.name }}</strong>
+            <span class="muted small">{{ "Custom upload" if row.d.kind == 'custom' else "Connected" }} · {{ "{:,}".format(row.rows) }} rows</span>
+          </span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      <p class="muted">{{ "Create a dashboard, then upload exports to it." if can_edit else "No dashboards have been shared yet." }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  {% if can_edit and me.is_agency %}
+  <section class="card" id="access">
+    <div class="card-head">
+      <div>
+        <h2>Client logins</h2>
+        <p class="muted small">Clients can see their dashboards and plans. They can't change settings or upload.</p>
+      </div>
+      <form method="post" action="/c/{{ client.id }}/invites">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn secondary" type="submit">Create invite link</button>
+      </form>
+    </div>
+    {% if invite_link %}
+    <div class="invite">
+      <label class="field">
+        <span class="label">Send this link to your client. It works once and expires in 7 days.</span>
+        <input type="text" value="{{ invite_link }}" readonly data-copy>
+      </label>
+    </div>
+    {% endif %}
+    {% if client.viewers %}
+    <ul class="list">
+      {% for v in client.viewers %}
+      <li><span class="list-main"><strong>{{ v.user.name }}</strong><span class="muted small">{{ v.user.email }}</span></span></li>
+      {% endfor %}
+    </ul>
+    {% elif not invite_link %}
+    <div class="empty"><p class="muted">No client logins yet.</p></div>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

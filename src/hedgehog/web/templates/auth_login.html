@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log in · Hedgehog{% endblock %}
+{% block content %}
+<main class="auth">
+  <form class="card auth-card" method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <header>
+      <h1>Log in</h1>
+      <p class="muted">Agencies, business owners and clients all sign in here.</p>
+    </header>
+    {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+    <label class="field">
+      <span class="label">Email</span>
+      <input type="email" name="email" value="{{ email }}" autocomplete="email" required autofocus>
+    </label>
+    <label class="field">
+      <span class="label">Password</span>
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn block" type="submit">Log in</button>
+    <p class="muted small center">New here? <a href="/signup">Create an account</a></p>
+  </form>
+</main>
+{% endblock %}
