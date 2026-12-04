@@ -196,7 +196,17 @@
     });
   }
 
-  const init = () => { initDropzone(); initAccount(); };
+  // ------------------------------------------------------- landing header
+
+  function initLanding() {
+    // The floating header lifts off the page once you scroll past the top.
+    if (!document.body.classList.contains("landing")) return;
+    const update = () => document.body.classList.toggle("scrolled", window.scrollY > 12);
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  const init = () => { initDropzone(); initAccount(); initLanding(); };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
