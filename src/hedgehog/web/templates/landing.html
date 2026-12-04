@@ -3,10 +3,7 @@
 {% block body_class %}landing{% endblock %}
 {% block content %}
 <div class="hero">
-  <div class="ribbon" aria-hidden="true">
-    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
-    <span class="blob b4"></span><span class="blob b5"></span>
-  </div>
+  {% include "_ribbon.html" %}
   <div class="hero-inner">
     <p class="kicker">Budget reallocation for Meta, Google and TikTok ads</p>
     <h1 class="headline">
@@ -17,9 +14,8 @@
       clients.</span>
     </h1>
     <div class="hero-cta">
-      <a class="btn lg" href="/signup">Get started
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-      <a class="btn secondary lg" href="/d/demo">Explore the demo</a>
+      <a class="btn lg" href="/signup">Get started {% include "_arrow.html" %}</a>
+      <a class="btn secondary lg" href="/d/demo">Explore the demo {% include "_arrow.html" %}</a>
     </div>
   </div>
 </div>
@@ -99,7 +95,7 @@
   <h2><span class="ink">Ready to see your own curves?</span>
     <span class="soft">Start with the demo, or bring an export and get a plan in a minute.</span></h2>
   <div class="hero-cta">
-    <a class="btn lg" href="/signup">Create an account</a>
+    <a class="btn lg" href="/signup">Create an account {% include "_arrow.html" %}</a>
     <a class="btn secondary lg" href="/upload">Try it with your CSV</a>
   </div>
 </section>

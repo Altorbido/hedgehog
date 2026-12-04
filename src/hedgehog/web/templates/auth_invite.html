@@ -1,39 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Accept invite · Hedgehog{% endblock %}
+{% block body_class %}auth-page{% endblock %}
 {% block content %}
+{% with ribbon_class = "sweep" %}{% include "_ribbon.html" %}{% endwith %}
 <main class="auth">
-  {% if invalid %}
   <section class="card auth-card">
-    <header>
-      <h1>This invite can't be used</h1>
-      <p class="muted">It may have expired or already been accepted. Ask whoever sent it for a new link.</p>
-    </header>
-    <a class="btn secondary block" href="/login">Go to log in</a>
+    {% if invalid %}
+    <div class="auth-body">
+      <header>
+        <h1>This invite can't be used</h1>
+        <p class="muted">It may have expired or already been accepted. Ask whoever sent it for a new link.</p>
+      </header>
+      <a class="btn secondary block lg" href="/login">Go to log in</a>
+    </div>
+    {% else %}
+    <form class="auth-body" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <header>
+        <span class="eyebrow">{{ invite.workspace }}</span>
+        <h1>You're invited</h1>
+        <p class="muted">Create your login to {{ invite.what }}.</p>
+      </header>
+      {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+      <label class="field">
+        <span class="label">Your name</span>
+        <input type="text" name="name" value="{{ form.name }}" autocomplete="name" required>
+      </label>
+      <label class="field">
+        <span class="label">Email</span>
+        <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
+      </label>
+      <label class="field">
+        <span class="label">Password</span>
+        <input type="password" name="password" autocomplete="new-password" minlength="10" required>
+        <span class="hint">At least 10 characters.</span>
+      </label>
+      <button class="btn block lg" type="submit">Accept and continue</button>
+    </form>
+    <footer class="auth-foot">Already have an account? <a href="/login">Log in</a></footer>
+    {% endif %}
   </section>
-  {% else %}
-  <form class="card auth-card" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <header>
-      <span class="eyebrow">{{ invite.workspace }}</span>
-      <h1>You're invited</h1>
-      <p class="muted">Create your login to {{ invite.what }}.</p>
-    </header>
-    {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
-    <label class="field">
-      <span class="label">Your name</span>
-      <input type="text" name="name" value="{{ form.name }}" autocomplete="name" required>
-    </label>
-    <label class="field">
-      <span class="label">Email</span>
-      <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
-    </label>
-    <label class="field">
-      <span class="label">Password</span>
-      <input type="password" name="password" autocomplete="new-password" minlength="10" required>
-      <span class="hint">At least 10 characters.</span>
-    </label>
-    <button class="btn block" type="submit">Accept and continue</button>
-  </form>
-  {% endif %}
 </main>
 {% endblock %}

@@ -70,8 +70,8 @@
       </div>
     </details>
     {% else %}
-    <a class="btn secondary" href="/login">Log in</a>
-    <a class="btn hide-sm" href="/signup">Sign up</a>
+    <a class="btn ghost" href="/login">Log in</a>
+    <a class="btn hide-sm" href="/signup">Sign up {% include "_arrow.html" %}</a>
     {% endif %}
   </header>
   {% block content %}{% endblock %}

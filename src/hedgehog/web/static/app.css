@@ -177,15 +177,38 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  font: 500 13.5px/1 var(--font); padding: 9px 14px; border-radius: 6px; cursor: pointer;
+  font: 600 13.5px/1 var(--font); padding: 9px 14px; border-radius: 6px; cursor: pointer;
   border: 1px solid transparent; background: var(--accent); color: #fff;
-  box-shadow: 0 1px 1px rgba(10, 37, 64, 0.08);
+  box-shadow: 0 1px 1px rgba(10, 37, 64, .08), 0 2px 5px rgba(99, 91, 255, .18);
+  transition: background .18s ease, color .18s ease, border-color .18s ease,
+              box-shadow .18s ease, transform .12s ease;
 }
-.btn:hover { background: var(--accent-hover); color: #fff; }
-.btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
-.btn.secondary:hover { background: var(--surface-2); color: var(--ink); }
+.btn:hover {
+  background: var(--accent-hover); color: #fff;
+  box-shadow: 0 2px 4px rgba(10, 37, 64, .1), 0 8px 18px -4px rgba(99, 91, 255, .45);
+}
+.btn:active { transform: translateY(1px) scale(.985); box-shadow: 0 1px 2px rgba(10, 37, 64, .12); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.btn.secondary {
+  background: var(--surface); color: var(--ink); border-color: var(--border);
+  box-shadow: 0 1px 1px rgba(10, 37, 64, .05);
+}
+.btn.secondary:hover {
+  background: var(--surface); color: var(--accent); border-color: rgba(99, 91, 255, .55);
+  box-shadow: 0 4px 12px -4px rgba(10, 37, 64, .16);
+}
+/* Quiet header link that wakes up on hover (accent text, then an accent outline). */
+.btn.ghost { background: var(--surface); color: var(--accent); border-color: transparent; box-shadow: none; }
+.btn.ghost:hover { color: var(--accent-hover); border-color: rgba(99, 91, 255, .7); box-shadow: none; background: var(--surface); }
 .btn.block { width: 100%; }
 .btn svg { width: 14px; height: 14px; }
+
+/* The chevron grows a shaft and nudges right on hover. */
+.btn .arrow { width: 10px; height: 10px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.btn .arrow-line { opacity: 0; transition: opacity .15s ease; }
+.btn .arrow-tip { transition: transform .15s ease; }
+.btn:hover .arrow-line { opacity: 1; }
+.btn:hover .arrow-tip { transform: translateX(3px); }
 
 /* ----------------------------------------------------------------- stats */
 
@@ -346,13 +369,62 @@ body.drawer-open { overflow: hidden; }
 }
 .menu-item:hover { background: var(--surface-2); }
 
-.auth { display: grid; place-items: start center; padding: 56px 24px; }
-.auth-card { width: 100%; max-width: 420px; padding: 28px; display: grid; gap: 16px; }
-.auth-card header { display: grid; gap: 6px; }
-.auth-card h1 { font-size: 22px; }
 input[type="email"], input[type="password"] {
   width: 100%; font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+  box-shadow: 0 1px 1px rgba(10, 37, 64, 0.03);
+}
+
+/* ------------------------------------------------------------ auth pages */
+
+/* Just the wordmark over a sweeping ribbon, with the form card floating on top. */
+body.auth-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); overflow-x: hidden; }
+body.auth-page .topbar {
+  position: relative; z-index: 3; background: transparent; border-bottom: 0;
+  height: 88px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px;
+}
+body.auth-page .topbar > :not(.brand) { display: none; }
+body.auth-page .brand { font-size: 27px; }
+body.auth-page .footer { position: relative; z-index: 3; }
+
+.ribbon.sweep {
+  position: fixed; inset: 0; width: 100%; height: 100%; top: 0; right: 0;
+  clip-path: polygon(0 74%, 100% 10%, 100% 52%, 0 100%);
+  opacity: 1; z-index: 0;
+}
+.ribbon.sweep .blob { filter: blur(70px); }
+
+.auth {
+  position: relative; z-index: 2; flex: 1; width: 100%; max-width: 1080px;
+  margin: 0 auto; padding: 24px 24px 64px;
+}
+.auth-card {
+  width: 100%; max-width: 540px; overflow: hidden; border: 0; border-radius: 10px;
+  box-shadow: 0 50px 100px -20px rgba(50, 50, 93, .25), 0 30px 60px -30px rgba(0, 0, 0, .3);
+  animation: rise .6s ease-out both;
+}
+.auth-body { display: grid; gap: 22px; padding: 48px 56px 44px; }
+.auth-body header { display: grid; gap: 8px; }
+.auth-body h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.auth-body .field > .label, .auth-body .kind legend { font-size: 14px; color: var(--ink); padding: 0; }
+.auth-body input[type="text"], .auth-body input[type="email"], .auth-body input[type="password"] {
+  height: 44px; padding: 0 12px; font-size: 15px; border-radius: 6px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.auth-body input:hover { border-color: #c1c9d2; }
+.auth-body input:focus { border-color: var(--accent); }
+.auth-body .btn.lg { height: 44px; padding: 0 20px; margin-top: 4px; }
+/* The submit button stays quiet until the form can actually be sent. */
+.auth-body:has(input:invalid) [type="submit"] { opacity: .65; box-shadow: none; }
+.auth-foot {
+  padding: 22px 24px; text-align: center; font-size: 14px; color: var(--ink-2);
+  background: var(--page); border-top: 1px solid var(--border);
+}
+.auth-foot a { font-weight: 600; }
+
+@media (max-width: 560px) {
+  .auth { padding: 8px 12px 40px; }
+  .auth-body { padding: 32px 24px 28px; }
 }
 .kind { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .kind legend { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
@@ -475,7 +547,7 @@ body.landing .topbar:hover, body.landing.scrolled .topbar, body.landing .topbar:
   .section { padding: 72px 20px; gap: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .blob, .grad, .art-curve, .kicker, .headline, .hero-cta { animation: none !important; }
+  .blob, .grad, .art-curve, .kicker, .headline, .hero-cta, .auth-card { animation: none !important; }
 }
 
 /* ------------------------------------------------------------ responsive */
