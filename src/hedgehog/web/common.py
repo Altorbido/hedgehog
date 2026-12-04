@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import math
 import secrets
@@ -32,6 +33,18 @@ CURVE_POINTS = 60
 
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["version"] = __version__
+
+
+def _asset_version() -> str:
+    """Short content hash of the static files, appended to their URLs so browsers
+    fetch the new CSS/JS after an update instead of using a cached copy."""
+    digest = hashlib.sha256()
+    for name in ("app.css", "app.js"):
+        digest.update((HERE / "static" / name).read_bytes())
+    return digest.hexdigest()[:10]
+
+
+templates.env.globals["asset_version"] = _asset_version()
 
 
 # ---------------------------------------------------------------- sessions & CSRF

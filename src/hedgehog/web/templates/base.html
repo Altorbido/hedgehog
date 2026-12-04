@@ -11,12 +11,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}">
   <script src="https://unpkg.com/htmx.org@2.0.3/dist/htmx.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v={{ asset_version }}" defer></script>
 </head>
-<body hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c0-5.5 3.8-10 9.5-10 3.8 0 6.8 1.9 7.8 4.8L22 13l-2.4 1.4C18.7 16.5 16.8 18 14 18H2z"/></svg></span>

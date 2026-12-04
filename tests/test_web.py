@@ -1,5 +1,7 @@
 """The public demo, anonymous uploads and the JSON API."""
 
+import re
+
 import pytest
 
 from hedgehog.synthetic import generate
@@ -11,10 +13,19 @@ def client():
     return Browser(make_app())
 
 
-def test_root_redirects_to_demo(client):
+def test_root_is_the_landing_page(client):
     r = client.get("/", follow_redirects=False)
-    assert r.status_code == 307
-    assert r.headers["location"] == "/d/demo"
+    assert r.status_code == 200
+    assert "works hardest" in r.text
+    assert 'href="/signup"' in r.text and 'href="/d/demo"' in r.text
+
+
+def test_landing_page_shows_no_figures(client):
+    # Numbers only appear once a visitor opens the demo; the landing copy has none.
+    html = client.get("/").text
+    content = html[html.index('<div class="hero">'):html.index('<footer')]
+    text = re.sub(r"<[^>]+>", " ", content)
+    assert not re.search(r"\d", text), re.findall(r"\S*\d\S*", text)
 
 
 def test_demo_page_renders(client):

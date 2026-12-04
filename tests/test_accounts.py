@@ -57,6 +57,7 @@ def accept(b: Browser, link: str, email: str, name="Bea"):
 
 def test_agency_signup_lands_on_clients(browser):
     signup(browser)
+    assert browser.get("/", follow_redirects=False).headers["location"] == "/app"
     r = browser.get("/app", follow_redirects=False)
     assert r.headers["location"] == "/clients"
     page = browser.get("/clients").text

@@ -86,10 +86,13 @@ def create_app(settings: Settings | None = None, *, migrate: bool = True) -> Fas
 
     # ------------------------------------------------------------ public pages
 
-    @app.get("/", include_in_schema=False)
-    def index(request: Request, db: Db) -> RedirectResponse:
-        target = "/app" if current_context(request, db) else "/d/demo"
-        return RedirectResponse(target, status_code=307)
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def index(request: Request, db: Db):
+        # Signed-in users go to their work. Everyone else gets the landing page, which
+        # deliberately shows no figures: numbers only appear once someone opens the demo.
+        if current_context(request, db):
+            return RedirectResponse("/app", status_code=303)
+        return render(request, "landing.html", {"nav": "home"})
 
     @app.get("/healthz", include_in_schema=False)
     def healthz() -> dict[str, str]:
