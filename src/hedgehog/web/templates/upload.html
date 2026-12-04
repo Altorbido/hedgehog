@@ -3,13 +3,14 @@
 {% block content %}
 <main class="upload-page">
   <header>
-    <h1>Bring your ad data</h1>
-    <p>Drop exports from one or more platforms. Hedgehog combines them and plans across all of them at once.</p>
+    <h1>{{ heading }}</h1>
+    <p>{{ intro }}</p>
   </header>
 
   {% if error %}<div class="notice error" role="alert"><strong>Couldn't read that file.</strong>&nbsp;{{ error }}</div>{% endif %}
 
-  <form class="card card-pad" action="/upload" method="post" enctype="multipart/form-data" style="display:grid;gap:20px">
+  <form class="card card-pad" action="{{ form_action }}" method="post" enctype="multipart/form-data" style="display:grid;gap:20px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label class="dropzone" data-dropzone>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <strong>Drop CSV files here, or click to choose</strong>
@@ -26,7 +27,7 @@
         </select>
       </label>
       <div style="display:flex;gap:10px">
-        <a class="btn secondary" href="/d/demo">Explore the demo</a>
+        <a class="btn secondary" href="{{ secondary[0] }}">{{ secondary[1] }}</a>
         <button class="btn" type="submit">Analyze</button>
       </div>
     </div>

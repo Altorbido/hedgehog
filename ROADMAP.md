@@ -6,8 +6,10 @@ Rough priority order. Anything marked **(good first issue)** is self-contained.
 
 Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-- [ ] **v0.2** Database (SQLAlchemy + Alembic), signup as an agency or a business, login,
+- [x] **v0.2** Database (SQLAlchemy + Alembic), signup as an agency or a business, login,
       invites, client switcher, view-only client logins, custom CSV dashboards per client.
+- [ ] **v0.2.x** Password reset by email, removing teammates and client logins,
+      renaming/deleting dashboards, an audit log of plan changes.
 - [ ] **v0.3** Meta Marketing API connector: OAuth, ad-account picker, daily sync.
 - [ ] **v0.4** Google Ads API connector.
 - [ ] **v0.5** TikTok Marketing API connector.
@@ -19,8 +21,8 @@ Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
       with wide bands should get smaller budget moves.
 - [ ] **Day-of-week and seasonality controls.** Today a strong Saturday reads as
       "spend worked". Add day-of-week dummies and an optional account-level trend term.
-- [ ] **Saved scenarios.** Persist datasets and plans (SQLite) so a plan can be
-      revisited, compared with what actually happened, and shared by link.
+- [ ] **Plan history.** Dashboards now persist their data and settings; next, keep each
+      saved plan so it can be compared with what actually happened.
 - [ ] **Column-mapping UI** for exports that don't auto-detect. Let the user pick
       the date / campaign / spend / conversions / revenue columns. **(good first issue)**
 - [ ] **Currency detection and formatting** from headers like `Amount spent (EUR)`.

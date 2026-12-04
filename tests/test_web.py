@@ -1,23 +1,14 @@
-import io
+"""The public demo, anonymous uploads and the JSON API."""
 
 import pytest
-from fastapi.testclient import TestClient
 
 from hedgehog.synthetic import generate
-from hedgehog.web.app import create_app
-from tests.conftest import FIXTURES
+from tests.conftest import FIXTURES, Browser, csv_bytes, make_app
 
 
 @pytest.fixture(scope="module")
 def client():
-    return TestClient(create_app())
-
-
-def demo_csv_bytes(**kwargs) -> bytes:
-    df = generate(**kwargs)
-    buf = io.StringIO()
-    df.assign(date=df["date"].dt.strftime("%Y-%m-%d")).to_csv(buf, index=False)
-    return buf.getvalue().encode()
+    return Browser(make_app())
 
 
 def test_root_redirects_to_demo(client):
@@ -31,27 +22,45 @@ def test_demo_page_renders(client):
     assert r.status_code == 200
     assert "Demo account" in r.text
     assert 'hx-post="/d/demo/plan"' in r.text
+    assert "Create an account" in r.text  # call to action for anonymous visitors
 
 
 def test_plan_partial(client):
-    r = client.post("/d/demo/plan", data={"objective": "revenue", "budget": "",
-                                          "min_pct": "50", "max_pct": "200"})
+    r = client.submit("/d/demo/plan", {"objective": "revenue", "budget": "",
+                                       "min_pct": "50", "max_pct": "200"})
     assert r.status_code == 200
     assert "Where the budget goes" in r.text
     assert "Next $1 returns" in r.text
     assert 'id="chart-data"' in r.text
 
 
-def test_plan_partial_shows_validation_errors(client):
-    r = client.post("/d/demo/plan", data={"objective": "revenue", "budget": "-5",
-                                          "min_pct": "50", "max_pct": "200"})
+def test_plan_partial_accepts_csrf_header(client):
+    r = client.post("/d/demo/plan", data={"objective": "revenue"},
+                    headers={"X-CSRF-Token": client.csrf()})
     assert r.status_code == 200
-    assert "negative" in r.text
+
+
+def test_plan_partial_rejects_missing_csrf(client):
+    r = client.post("/d/demo/plan", data={"objective": "revenue"})
+    assert r.status_code == 403
+
+
+def test_plan_partial_shows_validation_errors(client):
+    r = client.submit("/d/demo/plan", {"objective": "revenue", "budget": "-5",
+                                       "min_pct": "50", "max_pct": "200"})
+    assert r.status_code == 200
+    assert "zero or more" in r.text
+
+
+def test_plan_partial_rejects_non_numeric_budget(client):
+    r = client.submit("/d/demo/plan", {"objective": "revenue", "budget": "lots"})
+    assert "must be a number" in r.text
 
 
 def test_upload_then_api_plan(client):
-    files = [("files", ("demo.csv", demo_csv_bytes(seed=3), "text/csv"))]
-    r = client.post("/upload", files=files, data={"platform": "generic"},
+    files = [("files", ("demo.csv", csv_bytes(generate(seed=3)), "text/csv"))]
+    r = client.post("/upload", files=files, data={"platform": "generic",
+                                                  "csrf_token": client.csrf()},
                     follow_redirects=False)
     assert r.status_code == 303
     ds_id = r.headers["location"].rsplit("/", 1)[-1]
@@ -66,7 +75,7 @@ def test_upload_then_api_plan(client):
 
 def test_bad_upload_shows_error(client):
     files = [("files", ("junk.csv", b"hello,world\n1,2\n", "text/csv"))]
-    r = client.post("/upload", files=files)
+    r = client.post("/upload", files=files, data={"csrf_token": client.csrf()})
     assert r.status_code == 400
     assert "header row" in r.text
 
@@ -102,13 +111,13 @@ def test_campaign_drawer(client):
     assert 'id="drawer-data"' in r.text
 
 
-def test_campaign_drawer_escapes_names(client):
+def test_campaign_drawer_unknown_campaign(client):
     r = client.get("/d/demo/campaign", params={"platform": "Meta", "campaign": "<script>"})
     assert r.status_code == 404
 
 
 def test_plan_rows_open_the_drawer(client):
-    r = client.post("/d/demo/plan", data={"objective": "conversions"})
+    r = client.submit("/d/demo/plan", {"objective": "conversions"})
     assert 'hx-get="/d/demo/campaign"' in r.text
     assert "Next conversion costs" in r.text
 
@@ -116,3 +125,7 @@ def test_plan_rows_open_the_drawer(client):
 def test_missing_dataset_404(client):
     assert client.get("/d/nope").status_code == 404
     assert client.get("/api/datasets/nope/plan").status_code == 404
+
+
+def test_healthz(client):
+    assert client.get("/healthz").json()["status"] == "ok"

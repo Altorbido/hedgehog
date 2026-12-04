@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Create an account · Hedgehog{% endblock %}
+{% block content %}
+<main class="auth">
+  <form class="card auth-card" method="post" action="/signup">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <header>
+      <h1>Create an account</h1>
+      <p class="muted">Free while in beta. Your data stays in your workspace.</p>
+    </header>
+    {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+    <fieldset class="kind" data-kind>
+      <legend class="label">Who is this for?</legend>
+      <label class="kind-option">
+        <input type="radio" name="kind" value="agency" {% if form.kind != 'business' %}checked{% endif %}>
+        <span>
+          <strong>An agency</strong>
+          <span class="muted small">Manage many clients, each with their own dashboards and login.</span>
+        </span>
+      </label>
+      <label class="kind-option">
+        <input type="radio" name="kind" value="business" {% if form.kind == 'business' %}checked{% endif %}>
+        <span>
+          <strong>My own business</strong>
+          <span class="muted small">Plan your own ad budget. No client list to manage.</span>
+        </span>
+      </label>
+    </fieldset>
+
+    <label class="field">
+      <span class="label" data-kind-label data-agency="Agency name" data-business="Business name">{{ "Business name" if form.kind == 'business' else "Agency name" }}</span>
+      <input type="text" name="workspace_name" value="{{ form.workspace_name }}" autocomplete="organization" required>
+    </label>
+    <label class="field">
+      <span class="label">Your name</span>
+      <input type="text" name="name" value="{{ form.name }}" autocomplete="name" required>
+    </label>
+    <label class="field">
+      <span class="label">Work email</span>
+      <input type="email" name="email" value="{{ form.email }}" autocomplete="email" required>
+    </label>
+    <label class="field">
+      <span class="label">Password</span>
+      <input type="password" name="password" autocomplete="new-password" minlength="10" required>
+      <span class="hint">At least 10 characters.</span>
+    </label>
+    <button class="btn block" type="submit">Create account</button>
+    <p class="muted small center">Already have one? <a href="/login">Log in</a></p>
+  </form>
+</main>
+{% endblock %}

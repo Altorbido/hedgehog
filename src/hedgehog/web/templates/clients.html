@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Clients · Hedgehog{% endblock %}
+{% block content %}
+<main class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ me.workspace.name }}</span>
+      <h1>Clients</h1>
+    </div>
+    {% if me.is_staff and me.is_agency %}
+    <form class="inline-form" method="post" action="/clients">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="text" name="name" placeholder="New client name" aria-label="New client name" required>
+      <button class="btn" type="submit">Add client</button>
+    </form>
+    {% endif %}
+  </header>
+
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if rows %}
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Client</th>
+            <th scope="col" class="num">Dashboards</th>
+            <th scope="col" class="num">Client logins</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr class="row-link" onclick="location.href='/c/{{ r.client.id }}'">
+            <td><a class="name" href="/c/{{ r.client.id }}">{{ r.client.name }}</a></td>
+            <td class="num">{{ r.dashboards }}</td>
+            <td class="num">{{ r.viewers }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% else %}
+  <section class="card empty">
+    <h2>Add your first client</h2>
+    <p class="muted">Each client gets their own dashboards, and you can give them a login to see their results.</p>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

@@ -306,6 +306,77 @@ body.drawer-open { overflow: hidden; }
 .how code { font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 0 4px; border-radius: 4px; color: var(--ink); }
 .how .title { display: flex; align-items: center; gap: 8px; }
 
+/* -------------------------------------------------------- account pages */
+
+.controls fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 18px; }
+.controls fieldset:disabled { opacity: .75; }
+.eyebrow { display: block; font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.back { display: inline-block; color: var(--ink-3); margin-bottom: 8px; }
+.back:hover { color: var(--ink); }
+.cta { display: grid; gap: 8px; }
+.cta h2 { font-size: 14px; }
+.center { text-align: center; }
+
+.crumb { display: flex; align-items: center; gap: 6px; color: var(--ink-3); margin-left: -16px; }
+.crumb svg { width: 14px; height: 14px; }
+.crumb select { width: auto; max-width: 220px; padding: 5px 8px; font-weight: 500; }
+
+.user-menu { position: relative; }
+.user-menu summary {
+  list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 3px 8px 3px 3px; border-radius: 999px; color: var(--ink-2); font-weight: 500;
+}
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-menu summary:hover { background: var(--surface-2); color: var(--ink); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px;
+}
+.user-menu .menu {
+  position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; z-index: 30;
+  box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.menu-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: grid; gap: 2px; }
+.menu-item {
+  width: 100%; text-align: left; font: inherit; color: var(--ink); background: none;
+  border: 0; padding: 10px 14px; cursor: pointer;
+}
+.menu-item:hover { background: var(--surface-2); }
+
+.auth { display: grid; place-items: start center; padding: 56px 24px; }
+.auth-card { width: 100%; max-width: 420px; padding: 28px; display: grid; gap: 16px; }
+.auth-card header { display: grid; gap: 6px; }
+.auth-card h1 { font-size: 22px; }
+input[type="email"], input[type="password"] {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+}
+.kind { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kind legend { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
+.kind-option {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.kind-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.kind-option input { margin-top: 3px; accent-color: var(--accent); }
+.kind-option > span { display: grid; gap: 2px; }
+
+.page { max-width: 960px; margin: 0 auto; padding: 32px 24px; display: grid; gap: 20px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-head h1 { font-size: 24px; letter-spacing: -0.01em; }
+.inline-form { display: flex; gap: 8px; }
+.inline-form input { width: 240px; }
+.empty { padding: 36px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; }
+.list li + li { border-top: 1px solid var(--border); }
+.list li > a { flex: 1; display: flex; align-items: center; justify-content: space-between; color: var(--ink); margin: -14px -20px; padding: 14px 20px; }
+.list li > a:hover { background: var(--surface-2); }
+.list-main { display: grid; gap: 2px; }
+.invite { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.card.invite { border-bottom: 1px solid var(--border); }
+.invite input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
 /* ------------------------------------------------------------ responsive */
 
 @media (max-width: 960px) {
@@ -318,6 +389,8 @@ body.drawer-open { overflow: hidden; }
 }
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; gap: 12px; }
-  .nav a.hide-sm { display: none; }
+  .hide-sm, .nav a.hide-sm { display: none; }
+  .inline-form { width: 100%; }
+  .inline-form input { flex: 1; width: auto; }
   th, td { padding: 12px 14px; }
 }

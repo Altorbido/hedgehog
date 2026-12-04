@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Team · Hedgehog{% endblock %}
+{% block content %}
+<main class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ me.workspace.name }}</span>
+      <h1>Team</h1>
+    </div>
+    {% if me.is_owner %}
+    <form method="post" action="/team/invites">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">Invite a teammate</button>
+    </form>
+    {% endif %}
+  </header>
+
+  {% if invite_link %}
+  <section class="card invite">
+    <label class="field">
+      <span class="label">Send this link to your teammate. It works once and expires in 7 days.</span>
+      <input type="text" value="{{ invite_link }}" readonly data-copy>
+    </label>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <ul class="list">
+      {% for m in members %}
+      <li>
+        <span class="list-main"><strong>{{ m.user.name }}</strong><span class="muted small">{{ m.user.email }}</span></span>
+        <span class="pill flat">{{ "Owner" if m.role == 'owner' else "Team" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+{% endblock %}

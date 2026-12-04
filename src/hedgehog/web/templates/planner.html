@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · Hedgehog{% endblock %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar">
+    <section class="card card-pad dataset">
+      {% if page.back %}<a class="back small" href="{{ page.back[0] }}">← {{ page.back[1] }}</a>{% endif %}
+      {% if page.eyebrow %}<span class="eyebrow">{{ page.eyebrow }}</span>{% endif %}
+      <h2>{{ page.heading }}</h2>
+      <div class="meta">
+        {% for m in page.meta %}<span>{{ m }}</span>{% endfor %}
+        {% for u in page.uploads or [] %}<span>{{ u.filename }} · {{ u.platform }}</span>{% endfor %}
+      </div>
+      {% if page.upload_url %}
+      <div class="actions"><a class="btn secondary block" href="{{ page.upload_url }}">{{ page.upload_label or "Add results" }}</a></div>
+      {% endif %}
+    </section>
+
+    {% if not page.empty %}
+    <form id="controls" class="card card-pad controls"
+          hx-post="{{ page.plan_url }}" hx-target="#plan" hx-trigger="load, change, submit"
+          hx-indicator="#busy" hx-sync="this:replace">
+      <fieldset {% if not page.can_edit %}disabled{% endif %}>
+        <div class="field">
+          <span class="label">Optimize for</span>
+          <div class="segmented" role="radiogroup" aria-label="Optimize for">
+            {% if page.has_revenue %}
+            <label><input type="radio" name="objective" value="revenue" {% if page.settings.objective == 'revenue' %}checked{% endif %}><span>Revenue</span></label>
+            {% endif %}
+            <label><input type="radio" name="objective" value="conversions" {% if page.settings.objective == 'conversions' %}checked{% endif %}><span>Conversions</span></label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="label">Daily budget</span>
+          <input type="text" inputmode="decimal" name="budget" value="{{ page.settings.budget }}" placeholder="Same as today" autocomplete="off">
+          <span class="hint">Leave empty to re-split today's total.</span>
+        </label>
+
+        <div class="field">
+          <span class="label">Limits per campaign</span>
+          <div class="pair">
+            <label class="affix" title="Lowest share of today's spend a campaign can drop to">
+              <input type="number" name="min_pct" value="{{ page.settings.min_pct | int }}" min="0" max="100" step="5" aria-label="Minimum, percent of today">
+              <span class="unit">%</span>
+            </label>
+            <label class="affix" title="Highest share of today's spend a campaign can grow to">
+              <input type="number" name="max_pct" value="{{ page.settings.max_pct | int }}" min="100" max="1000" step="10" aria-label="Maximum, percent of today">
+              <span class="unit">%</span>
+            </label>
+          </div>
+          <span class="hint">Min and max, as a % of today's spend.</span>
+        </div>
+      </fieldset>
+      {% if not page.can_edit %}<p class="hint">Your agency sets these. You're seeing the plan they saved.</p>{% endif %}
+      <div id="busy" class="busy" aria-live="polite"><span class="spinner"></span> Updating plan…</div>
+    </form>
+    {% endif %}
+
+    {% if page.cta %}
+    <section class="card card-pad cta">
+      <h2>Plan for every client</h2>
+      <p class="muted small">Save dashboards per client and give each client their own login to see results.</p>
+      <a class="btn block" href="/signup">Create an account</a>
+    </section>
+    {% endif %}
+  </aside>
+
+  <main id="plan" class="content" aria-live="polite">
+    {% if page.empty %}
+    <section class="card empty">
+      <h2>No results yet</h2>
+      {% if page.can_edit %}
+      <p class="muted">Upload a daily export from Meta, Google, TikTok or any CSV to fit this dashboard's curves.</p>
+      <a class="btn" href="{{ page.upload_url }}">Upload results</a>
+      {% else %}
+      <p class="muted">Your agency hasn't added results to this dashboard yet.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+</div>
+
+<div id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <button class="icon-btn drawer-close" type="button" aria-label="Close" data-drawer-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div id="drawer-body"></div>
+  </div>
+</div>
+{% endblock %}

@@ -63,7 +63,18 @@ def _cmd_plan(args: argparse.Namespace) -> int:
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
-    uvicorn.run("hedgehog.web.app:app", host=args.host, port=args.port, reload=args.reload)
+    uvicorn.run("hedgehog.web.app:create_app", factory=True, host=args.host, port=args.port,
+                reload=args.reload)
+    return 0
+
+
+def _cmd_db(args: argparse.Namespace) -> int:
+    from hedgehog.config import Settings
+    from hedgehog.db import Database
+
+    settings = Settings.from_env()
+    Database(settings.database_url).migrate()
+    print(f"Database at {settings.database_url} is up to date.")
     return 0
 
 
@@ -96,6 +107,11 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--reload", action="store_true")
     serve.set_defaults(func=_cmd_serve)
+
+    db = sub.add_parser("db", help="database maintenance")
+    db_sub = db.add_subparsers(dest="db_command", required=True)
+    db_sub.add_parser("upgrade", help="apply migrations (DATABASE_URL, default ./hedgehog.db)"
+                      ).set_defaults(func=_cmd_db)
     return parser
 
 

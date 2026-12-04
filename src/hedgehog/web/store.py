@@ -1,7 +1,7 @@
-"""In-memory dataset store.
+"""In-memory datasets for the public demo and try-without-an-account uploads.
 
-Uploaded datasets live in process memory with LRU eviction. That's enough for
-a single-user local tool; persistent storage is on the roadmap.
+Signed-in users' data lives in the database (custom dashboards). These
+anonymous datasets are kept in process memory with LRU eviction.
 """
 
 from __future__ import annotations
@@ -9,11 +9,11 @@ from __future__ import annotations
 import threading
 import uuid
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import pandas as pd
 
-from hedgehog.fit import FitReport, Objective, fit_dataset
+from hedgehog.fit import FitReport, Objective
 from hedgehog.ingest import SourceInfo
 
 
@@ -23,29 +23,15 @@ class Dataset:
     name: str
     df: pd.DataFrame
     sources: tuple[SourceInfo, ...] = ()
-    _fits: dict[str, FitReport] = field(default_factory=dict, repr=False)
-    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     @property
     def has_revenue(self) -> bool:
         return bool(self.df["revenue"].sum() > 0)
 
-    @property
-    def summary(self) -> str:
-        n_campaigns = self.df.groupby(["platform", "campaign"]).ngroups
-        platforms = sorted(self.df["platform"].unique())
-        start, end = self.df["date"].min(), self.df["date"].max()
-        # Built by hand: "%-d" (no zero padding) isn't portable to Windows.
-        first = f"{start:%b} {start.day}" + ("" if start.year == end.year else f", {start.year}")
-        last = f"{end:%b} {end.day}, {end.year}"
-        return f"{n_campaigns} campaigns · {', '.join(platforms)} · {first} – {last}"
-
     def fits(self, objective: Objective) -> FitReport:
-        """Fit once per objective; later plan tweaks only re-run the allocator."""
-        with self._lock:
-            if objective not in self._fits:
-                self._fits[objective] = fit_dataset(self.df, objective)
-            return self._fits[objective]
+        from hedgehog.web.common import fit_cache
+
+        return fit_cache.get(("memory", self.id, objective), lambda: self.df)
 
 
 class DatasetStore:
@@ -61,11 +47,10 @@ class DatasetStore:
             self._items[ds.id] = ds
             self._items.move_to_end(ds.id)
             while len(self._items) > self._capacity:
-                oldest = next(iter(self._items))
-                if oldest == "demo":  # the demo is never evicted
-                    self._items.move_to_end(oldest)
-                    oldest = next(iter(self._items))
-                del self._items[oldest]
+                victim = next((k for k in self._items if k != "demo"), None)
+                if victim is None:
+                    break
+                del self._items[victim]
         return ds
 
     def get(self, dataset_id: str) -> Dataset | None:

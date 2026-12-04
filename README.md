@@ -35,6 +35,25 @@ pip install -e ".[dev]"
 hedgehog serve            # dashboard at http://127.0.0.1:8000 with a demo account loaded
 ```
 
+The demo and "try your CSV" pages work without an account. Sign up to keep data:
+
+- **Agency** workspaces manage many clients. Each client has its own dashboards, and
+  you can send a client an invite link so they log in and see their results (read-only:
+  they see the plan you saved, they can't change settings or upload).
+- **Business** workspaces are for one company planning its own budget, with no client list.
+- Teammates join a workspace through an invite link from the owner.
+
+Data lives in SQLite at `./hedgehog.db` by default. Configure with environment variables:
+
+| Variable | Default | |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./hedgehog.db` | Any SQLAlchemy URL; Postgres works too |
+| `HEDGEHOG_SECRET_KEY` | random per process | Signs session cookies. **Set it** or everyone is logged out on restart |
+| `HEDGEHOG_SECURE_COOKIES` | `0` | Set to `1` behind HTTPS |
+| `HEDGEHOG_DEMO` | `1` | Load the synthetic demo account |
+
+Migrations run on startup; `hedgehog db upgrade` runs them on their own.
+
 Or from the terminal:
 
 ```bash
@@ -98,8 +117,11 @@ src/hedgehog/
   fit.py          per-campaign model/decay selection
   allocate.py     budget optimiser + guardrails
   synthetic.py    demo data with known ground truth
-  cli.py          `hedgehog demo | plan | serve`
-  web/            FastAPI + HTMX + Plotly dashboard and JSON API (/docs)
+  cli.py          `hedgehog demo | plan | serve | db upgrade`
+  config.py, db.py  settings from the environment; SQLAlchemy engine + migrations
+  accounts/       users, workspaces, clients, invites, dashboards; access rules
+  migrations/     Alembic
+  web/            FastAPI + HTMX + Plotly app: public demo, signed-in pages, JSON API (/docs)
 tests/            pytest suite, including real-format export fixtures
 ```
 

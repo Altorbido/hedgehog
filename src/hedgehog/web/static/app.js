@@ -167,9 +167,39 @@
     });
   }
 
+  // ------------------------------------------------------- account pages
+
+  function initAccount() {
+    // Client switcher in the top bar.
+    const sw = document.querySelector("[data-client-switch]");
+    if (sw) sw.addEventListener("change", () => { location.href = sw.value; });
+
+    // Signup: the name field's label follows the agency / business choice.
+    const kind = document.querySelector("[data-kind]");
+    const label = document.querySelector("[data-kind-label]");
+    if (kind && label) {
+      kind.addEventListener("change", (e) => {
+        label.textContent = label.dataset[e.target.value] || label.textContent;
+      });
+    }
+
+    // Invite links: select everything on focus so they're one copy away.
+    document.querySelectorAll("[data-copy]").forEach((el) => {
+      el.addEventListener("focus", () => el.select());
+    });
+
+    // Close the account menu when clicking elsewhere.
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll("details.user-menu[open]").forEach((d) => {
+        if (!d.contains(e.target)) d.open = false;
+      });
+    });
+  }
+
+  const init = () => { initDropzone(); initAccount(); };
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initDropzone);
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    initDropzone();
+    init();
   }
 })();
