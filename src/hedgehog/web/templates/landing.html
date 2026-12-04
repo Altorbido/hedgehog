@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Hedgehog · Find where your next ad dollar works hardest{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block content %}
+<div class="hero">
+  {% include "_ribbon.html" %}
+  <div class="hero-inner">
+    <p class="kicker">Budget reallocation for Meta, Google and TikTok ads</p>
+    <h1 class="headline">
+      <span class="ink">Find where your next ad dollar</span>
+      <span class="grad">works hardest.</span>
+      <span class="soft">Hedgehog learns how every campaign responds to spend, then re-splits
+      your budget so each dollar goes where it still earns, for one brand or a hundred
+      clients.</span>
+    </h1>
+    <div class="hero-cta">
+      <a class="btn lg" href="/signup">Get started {% include "_arrow.html" %}</a>
+      <a class="btn secondary lg" href="/d/demo">Explore the demo {% include "_arrow.html" %}</a>
+    </div>
+  </div>
+</div>
+
+<div class="sources">
+  <span class="muted small">Works with daily exports from</span>
+  <span class="source">Meta Ads</span>
+  <span class="source">Google Ads</span>
+  <span class="source">TikTok Ads</span>
+  <span class="source">Any CSV</span>
+</div>
+
+<section class="section">
+  <h2 class="section-title"><span class="ink">Stop splitting budget on average ROAS.</span>
+    <span class="soft">Average return tells you what spend did. Hedgehog estimates what the
+    next dollar will do, campaign by campaign.</span></h2>
+
+  <div class="steps">
+    <article class="step">
+      <svg class="art" viewBox="0 0 240 120" aria-hidden="true">
+        <rect x="20" y="20" width="120" height="80" rx="10" class="art-card"/>
+        <path d="M40 46h80M40 62h64M40 78h72" class="art-line"/>
+        <rect x="100" y="34" width="120" height="70" rx="10" class="art-card front"/>
+        <path d="M160 52v28m0 0-10-10m10 10 10-10" class="art-accent"/>
+      </svg>
+      <span class="step-no">Step one</span>
+      <h3>Bring your results</h3>
+      <p>Drop in daily exports from any platform. Hedgehog reads each format, combines them
+        and keeps every client's data in its own dashboard.</p>
+    </article>
+    <article class="step">
+      <svg class="art" viewBox="0 0 240 120" aria-hidden="true">
+        <path d="M24 100H220M24 100V16" class="art-axis"/>
+        <path class="art-curve" d="M28 98 C 70 94, 96 60, 120 44 S 180 24, 216 22" pathLength="1"/>
+        <circle cx="120" cy="44" r="6" class="art-dot"/>
+        <path d="M120 44 L 160 30" class="art-tangent"/>
+      </svg>
+      <span class="step-no">Step two</span>
+      <h3>See each campaign's curve</h3>
+      <p>A diminishing-returns model is fitted to every campaign, with carry-over from earlier
+        days, so you can see which ones are saturated and which still have room.</p>
+    </article>
+    <article class="step">
+      <svg class="art" viewBox="0 0 240 120" aria-hidden="true">
+        <rect x="30" y="24" width="90" height="14" rx="4" class="art-now"/>
+        <rect x="30" y="42" width="130" height="14" rx="4" class="art-plan"/>
+        <rect x="30" y="68" width="150" height="14" rx="4" class="art-now"/>
+        <rect x="30" y="86" width="104" height="14" rx="4" class="art-plan"/>
+      </svg>
+      <span class="step-no">Step three</span>
+      <h3>Move budget with guardrails</h3>
+      <p>Money shifts toward campaigns where the next dollar still works, within the limits
+        you set, and never far past what a campaign has actually spent before.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section split">
+  <div>
+    <h2 class="section-title"><span class="ink">Built for agencies.</span>
+      <span class="soft">Run every client from one place, and give each of them a login to
+      see their own results.</span></h2>
+  </div>
+  <ul class="features">
+    <li><strong>A workspace per client</strong><span>Separate dashboards and data, with a
+      switcher to move between clients.</span></li>
+    <li><strong>Client logins</strong><span>Send an invite link. Clients see the plan you
+      saved and nothing they can break.</span></li>
+    <li><strong>Your team, too</strong><span>Invite teammates to work across every
+      client.</span></li>
+    <li><strong>Running your own brand?</strong><span>Sign up as a business and skip the
+      client list entirely.</span></li>
+  </ul>
+</section>
+
+<section class="closing">
+  <h2><span class="ink">Ready to see your own curves?</span>
+    <span class="soft">Start with the demo, or bring an export and get a plan in a minute.</span></h2>
+  <div class="hero-cta">
+    <a class="btn lg" href="/signup">Create an account {% include "_arrow.html" %}</a>
+    <a class="btn secondary lg" href="/upload">Try it with your CSV</a>
+  </div>
+</section>
+{% endblock %}

@@ -55,8 +55,18 @@ def accept(b: Browser, link: str, email: str, name="Bea"):
 
 # ---------------------------------------------------------------- signup & login
 
+def test_theme_switch_only_when_signed_in(browser):
+    for path in ("/", "/d/demo", "/login"):
+        page = browser.get(path).text
+        assert "data-theme-toggle" not in page
+        assert 'dataset.theme = "light"' in page  # public pages are always light
+    signup(browser)
+    assert "data-theme-toggle" in browser.get("/clients").text
+
+
 def test_agency_signup_lands_on_clients(browser):
     signup(browser)
+    assert browser.get("/", follow_redirects=False).headers["location"] == "/app"
     r = browser.get("/app", follow_redirects=False)
     assert r.headers["location"] == "/clients"
     page = browser.get("/clients").text

@@ -6,6 +6,7 @@
   --surface: #ffffff;
   --surface-2: #f6f9fc;
   --ink: #0a2540;
+  --ink-soft: #425466;
   --ink-2: #425466;
   --ink-3: #697386;
   --border: #e3e8ee;
@@ -32,7 +33,7 @@
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
     --page: #0b1522; --surface: #0f1b2d; --surface-2: #13223a;
-    --ink: #e6ebf1; --ink-2: #a3acb9; --ink-3: #8792a2;
+    --ink: #e6ebf1; --ink-soft: #8a9bb3; --ink-2: #a3acb9; --ink-3: #8792a2;
     --border: #22314a; --grid: #1b2a40; --axis: #33445e;
     --accent: #8b85ff; --accent-hover: #a29dff; --accent-soft: rgba(139, 133, 255, 0.14);
     --focus: rgba(139, 133, 255, 0.45);
@@ -49,7 +50,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --page: #0b1522; --surface: #0f1b2d; --surface-2: #13223a;
-  --ink: #e6ebf1; --ink-2: #a3acb9; --ink-3: #8792a2;
+  --ink: #e6ebf1; --ink-soft: #8a9bb3; --ink-2: #a3acb9; --ink-3: #8792a2;
   --border: #22314a; --grid: #1b2a40; --axis: #33445e;
   --accent: #8b85ff; --accent-hover: #a29dff; --accent-soft: rgba(139, 133, 255, 0.14);
   --focus: rgba(139, 133, 255, 0.45);
@@ -88,10 +89,12 @@ p { margin: 0; }
   display: flex; align-items: center; gap: 28px; height: 56px;
   padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 650; font-size: 15px; }
+/* Wordmark: no logo, just a heavy humanist sans set tight, like a printed masthead. */
+.brand {
+  font-family: "Fira Sans", var(--font); font-weight: 800; font-size: 23px;
+  letter-spacing: -0.045em; line-height: 1; color: var(--ink);
+}
 .brand:hover { color: var(--ink); }
-.brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; }
-.brand-mark svg { width: 16px; height: 16px; fill: #fff; }
 .nav { display: flex; gap: 4px; }
 .nav a { color: var(--ink-2); font-weight: 500; padding: 6px 10px; border-radius: 6px; }
 .nav a:hover { color: var(--ink); background: var(--surface-2); }
@@ -174,15 +177,38 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  font: 500 13.5px/1 var(--font); padding: 9px 14px; border-radius: 6px; cursor: pointer;
+  font: 600 13.5px/1 var(--font); padding: 9px 14px; border-radius: 6px; cursor: pointer;
   border: 1px solid transparent; background: var(--accent); color: #fff;
-  box-shadow: 0 1px 1px rgba(10, 37, 64, 0.08);
+  box-shadow: 0 1px 1px rgba(10, 37, 64, .08), 0 2px 5px rgba(99, 91, 255, .18);
+  transition: background .18s ease, color .18s ease, border-color .18s ease,
+              box-shadow .18s ease, transform .12s ease;
 }
-.btn:hover { background: var(--accent-hover); color: #fff; }
-.btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
-.btn.secondary:hover { background: var(--surface-2); color: var(--ink); }
+.btn:hover {
+  background: var(--accent-hover); color: #fff;
+  box-shadow: 0 2px 4px rgba(10, 37, 64, .1), 0 8px 18px -4px rgba(99, 91, 255, .45);
+}
+.btn:active { transform: translateY(1px) scale(.985); box-shadow: 0 1px 2px rgba(10, 37, 64, .12); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.btn.secondary {
+  background: var(--surface); color: var(--ink); border-color: var(--border);
+  box-shadow: 0 1px 1px rgba(10, 37, 64, .05);
+}
+.btn.secondary:hover {
+  background: var(--surface); color: var(--accent); border-color: rgba(99, 91, 255, .55);
+  box-shadow: 0 4px 12px -4px rgba(10, 37, 64, .16);
+}
+/* Quiet header link that wakes up on hover (accent text, then an accent outline). */
+.btn.ghost { background: var(--surface); color: var(--accent); border-color: transparent; box-shadow: none; }
+.btn.ghost:hover { color: var(--accent-hover); border-color: rgba(99, 91, 255, .7); box-shadow: none; background: var(--surface); }
 .btn.block { width: 100%; }
 .btn svg { width: 14px; height: 14px; }
+
+/* The chevron grows a shaft and nudges right on hover. */
+.btn .arrow { width: 10px; height: 10px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.btn .arrow-line { opacity: 0; transition: opacity .15s ease; }
+.btn .arrow-tip { transition: transform .15s ease; }
+.btn:hover .arrow-line { opacity: 1; }
+.btn:hover .arrow-tip { transform: translateX(3px); }
 
 /* ----------------------------------------------------------------- stats */
 
@@ -343,13 +369,62 @@ body.drawer-open { overflow: hidden; }
 }
 .menu-item:hover { background: var(--surface-2); }
 
-.auth { display: grid; place-items: start center; padding: 56px 24px; }
-.auth-card { width: 100%; max-width: 420px; padding: 28px; display: grid; gap: 16px; }
-.auth-card header { display: grid; gap: 6px; }
-.auth-card h1 { font-size: 22px; }
 input[type="email"], input[type="password"] {
   width: 100%; font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+  box-shadow: 0 1px 1px rgba(10, 37, 64, 0.03);
+}
+
+/* ------------------------------------------------------------ auth pages */
+
+/* Just the wordmark over a sweeping ribbon, with the form card floating on top. */
+body.auth-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); overflow-x: hidden; }
+body.auth-page .topbar {
+  position: relative; z-index: 3; background: transparent; border-bottom: 0;
+  height: 88px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px;
+}
+body.auth-page .topbar > :not(.brand) { display: none; }
+body.auth-page .brand { font-size: 27px; }
+body.auth-page .footer { position: relative; z-index: 3; }
+
+.ribbon.sweep {
+  position: fixed; inset: 0; width: 100%; height: 100%; top: 0; right: 0;
+  clip-path: polygon(0 74%, 100% 10%, 100% 52%, 0 100%);
+  opacity: 1; z-index: 0;
+}
+.ribbon.sweep .blob { filter: blur(70px); }
+
+.auth {
+  position: relative; z-index: 2; flex: 1; width: 100%; max-width: 1080px;
+  margin: 0 auto; padding: 24px 24px 64px;
+}
+.auth-card {
+  width: 100%; max-width: 540px; overflow: hidden; border: 0; border-radius: 10px;
+  box-shadow: 0 50px 100px -20px rgba(50, 50, 93, .25), 0 30px 60px -30px rgba(0, 0, 0, .3);
+  animation: rise .6s ease-out both;
+}
+.auth-body { display: grid; gap: 22px; padding: 48px 56px 44px; }
+.auth-body header { display: grid; gap: 8px; }
+.auth-body h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.auth-body .field > .label, .auth-body .kind legend { font-size: 14px; color: var(--ink); padding: 0; }
+.auth-body input[type="text"], .auth-body input[type="email"], .auth-body input[type="password"] {
+  height: 44px; padding: 0 12px; font-size: 15px; border-radius: 6px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.auth-body input:hover { border-color: #c1c9d2; }
+.auth-body input:focus { border-color: var(--accent); }
+.auth-body .btn.lg { height: 44px; padding: 0 20px; margin-top: 4px; }
+/* The submit button stays quiet until the form can actually be sent. */
+.auth-body:has(input:invalid) [type="submit"] { opacity: .65; box-shadow: none; }
+.auth-foot {
+  padding: 22px 24px; text-align: center; font-size: 14px; color: var(--ink-2);
+  background: var(--page); border-top: 1px solid var(--border);
+}
+.auth-foot a { font-weight: 600; }
+
+@media (max-width: 560px) {
+  .auth { padding: 8px 12px 40px; }
+  .auth-body { padding: 32px 24px 28px; }
 }
 .kind { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .kind legend { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
@@ -376,6 +451,104 @@ input[type="email"], input[type="password"] {
 .invite { padding: 16px 20px; border-bottom: 1px solid var(--border); }
 .card.invite { border-bottom: 1px solid var(--border); }
 .invite input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+/* ---------------------------------------------------------------- landing */
+
+body.landing { background: var(--surface); }
+/* Floating header: transparent over the hero, a raised white bar on hover or scroll. */
+body.landing .topbar {
+  position: fixed; top: 10px; left: 0; right: 0; z-index: 40;
+  width: calc(100% - 32px); max-width: 1140px; margin: 0 auto; padding: 0 20px;
+  background: transparent; border: 1px solid transparent; border-radius: 12px;
+  transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+body.landing .topbar:hover, body.landing.scrolled .topbar, body.landing .topbar:focus-within {
+  background: var(--surface); border-color: var(--border);
+  box-shadow: 0 18px 40px -12px rgba(10, 37, 64, .22), 0 4px 12px rgba(10, 37, 64, .06);
+}
+.hero { position: relative; overflow: hidden; padding: 150px 24px 110px; border-bottom: 1px solid var(--border); }
+.hero-inner { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; }
+.kicker { margin: 0 0 22px; font-size: 14px; font-weight: 600; color: var(--ink-2); animation: rise .7s ease-out both; }
+.headline, .section-title, .closing h2 {
+  margin: 0; max-width: 860px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.08;
+}
+.headline { font-size: clamp(34px, 4.3vw, 56px); max-width: 740px; line-height: 1.12; animation: rise .8s .08s ease-out both; }
+.ink { color: var(--ink); }
+.soft { color: var(--ink-soft); }
+/* Purple into green, sliding slowly so the highlight feels alive. */
+.grad {
+  background: linear-gradient(90deg, #635bff, #00b39b, #1ed760, #00b39b, #635bff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sheen 12s ease-in-out infinite alternate;
+}
+@keyframes sheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 40px; animation: rise .8s .45s ease-out both; }
+.btn.lg { font-size: 15px; padding: 13px 20px; border-radius: 8px; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* The gradient ribbon: blurred, drifting blobs clipped to a slanted band. */
+.ribbon {
+  position: absolute; top: -10%; right: -8%; width: 55%; height: 125%;
+  clip-path: polygon(42% 0, 100% 0, 100% 100%, 8% 100%);
+  background: #7a6cf0; opacity: .95;
+}
+/* Green leads the palette (our twist on the usual purple-orange), and every blob
+   keeps drifting so the band slowly reshapes itself. */
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); will-change: transform; }
+.blob.b1 { width: 60%; height: 55%; left: 30%; top: 0;   background: #8fe3ff; animation: drift1 11s ease-in-out infinite; }
+.blob.b2 { width: 60%; height: 60%; left: 50%; top: 18%; background: #12c98f; animation: drift2 13s ease-in-out infinite; }
+.blob.b3 { width: 50%; height: 50%; left: 10%; top: 45%; background: #3fd0c9; animation: drift3 10s ease-in-out infinite; }
+.blob.b4 { width: 50%; height: 48%; left: 48%; top: 58%; background: #b6f36a; animation: drift1 15s ease-in-out infinite reverse; }
+.blob.b5 { width: 40%; height: 45%; left: 70%; top: -5%; background: #635bff; animation: drift2 12s ease-in-out infinite reverse; }
+@keyframes drift1 { 0%, 100% { transform: none; } 50% { transform: translate(-28%, 22%) scale(1.15); } }
+@keyframes drift2 { 0%, 100% { transform: none; } 50% { transform: translate(24%, -20%) scale(.88); } }
+@keyframes drift3 { 0%, 100% { transform: none; } 50% { transform: translate(26%, 16%) scale(1.2); } }
+
+.sources {
+  max-width: 1080px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 12px 40px;
+}
+.source { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink-2); }
+
+.section { max-width: 1080px; margin: 0 auto; padding: 96px 24px; display: grid; gap: 56px; border-top: 1px solid var(--border); }
+.section-title { font-size: clamp(28px, 3.4vw, 40px); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.step { display: grid; gap: 10px; align-content: start; }
+.step h3 { font-size: 17px; }
+.step p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.step-no { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.art { width: 100%; height: auto; margin-bottom: 8px; background: var(--page); border: 1px solid var(--border); border-radius: 12px; }
+.art-card { fill: var(--surface); stroke: var(--border); }
+.art-line { stroke: var(--grid); stroke-width: 6; stroke-linecap: round; }
+.art-accent { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.art-axis { fill: none; stroke: var(--axis); stroke-width: 1.5; }
+.art-curve { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: draw 2s .4s ease-in-out both; }
+.art-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+.art-tangent { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.art-now { fill: var(--series-now); }
+.art-plan { fill: var(--series-plan); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.features { list-style: none; margin: 0; padding: 0; display: grid; }
+.features li { display: grid; gap: 4px; padding: 18px 0; border-top: 1px solid var(--border); }
+.features li:first-child { border-top: 0; padding-top: 6px; }
+.features strong { color: var(--ink); font-weight: 600; }
+.features span { color: var(--ink-2); line-height: 1.55; }
+
+.closing { max-width: 1080px; margin: 0 auto; padding: 96px 24px 120px; border-top: 1px solid var(--border); }
+.closing h2 { font-size: clamp(28px, 3.4vw, 40px); }
+
+@media (max-width: 960px) {
+  .hero { padding: 120px 20px 80px; }
+  .ribbon { width: 80%; right: -45%; opacity: .6; }
+  .steps, .split { grid-template-columns: 1fr; }
+  .section { padding: 72px 20px; gap: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob, .grad, .art-curve, .kicker, .headline, .hero-cta, .auth-card { animation: none !important; }
+}
 
 /* ------------------------------------------------------------ responsive */
 
